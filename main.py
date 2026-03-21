@@ -1,28 +1,23 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from internal.client.client import Client
 
-# 1. Simulate your JSON data (this would come from your Go API)
-json_data = [
-    {"topic": "golang", "date": "2026-03-19", "positive_count": 45, "negative_count": 12, "total_mentions": 57},
-    {"topic": "duckdb", "date": "2026-03-19", "positive_count": 30, "negative_count": 2, "total_mentions": 32},
-    {"topic": "systemd", "date": "2026-03-19", "positive_count": 10, "negative_count": 25, "total_mentions": 35}
-]
+def main():
+    c = Client(host_addr="http://localhost:8051", backend_addr="http://localhost:8080")
+    response = c._make_request("daily_topics/2026/03/20", "GET")
+    df = pd.DataFrame(response)
+    fig = px.bar(
+        df, 
+        x="Topic", 
+        y=["PositiveCount", "NegativeCount", "TotalMentions"],
+        barmode="relative",
+        title="Daily Topics",
+        labels={"value": "Count", "topic": "Category"},
+        color_discrete_map={"PositiveCount": "#2ecc71", "NegativeCount": "#e74c3c", "TotalMentions": "#4F47D1"}
+    )
+    fig.update_layout(title_x=0.5)
+    st.plotly_chart(fig, use_container_width=True)
 
-# 2. Convert JSON to DataFrame
-df = pd.DataFrame(json_data)
-
-st.title("Daily Topic Sentiment")
-
-# 3. Create a Grouped Bar Chart using Plotly
-fig = px.bar(
-    df, 
-    x="topic", 
-    y=["positive_count", "negative_count"],
-    barmode="group",
-    title="Sentiment Analysis by Topic",
-    labels={"value": "Count", "topic": "Category"},
-    color_discrete_map={"positive_count": "#2ecc71", "negative_count": "#e74c3c"}
-)
-
-st.plotly_chart(fig, use_container_width=True)
+if __name__ == "__main__":
+    main()
