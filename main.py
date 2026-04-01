@@ -8,7 +8,7 @@ def main():
     st.set_page_config(page_title="Topic Tracker", layout="wide")
     c = Client(host_addr="http://localhost:8051", backend_addr="http://localhost:8080")
 
-    selected_date = st.date_input("Select Date", value=datetime.now())
+    selected_date = st.date_input("Select Date", value=datetime.now(), width=105)
     formatted_date = selected_date.strftime('%Y/%m/%d')
 
     with st.spinner(f"Loading data for {formatted_date}..."):
@@ -40,7 +40,7 @@ def main():
 
             st.divider()
 
-            st.subheader(f"Overview: {formatted_date}")
+            st.subheader(f"overview {formatted_date}")
             fig = px.bar(
                 agg.df, 
                 x="Topic", 
